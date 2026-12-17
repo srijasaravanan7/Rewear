@@ -1,8 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatCurrency } from "./currency";
-
-const API_URL = "http://localhost:5000/api";
+import { API_URL } from "./api";
 const PAGE_SIZE = 5;
 
 const NEXT_STATUSES = {

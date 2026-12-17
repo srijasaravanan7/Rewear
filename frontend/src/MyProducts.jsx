@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatCurrency } from "./currency";
 import { readImageFile } from "./imageUtils";
-
-const API_URL = "http://localhost:5000/api";
+import { API_URL } from "./api";
 
 const CATEGORIES = [
   "Fashion",

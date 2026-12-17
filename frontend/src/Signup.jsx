@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./signup.css";
+import { API_URL } from "./api";
 
 function Signup({ onSwitchToLogin }) {
   const [loading, setLoading] = useState(false);
@@ -47,7 +48,7 @@ function Signup({ onSwitchToLogin }) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/signup",
+        `${API_URL}/auth/signup`,
         {
           method: "POST",
           headers: {

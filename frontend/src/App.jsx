@@ -8,6 +8,7 @@ import {
   useNavigate
 } from "react-router-dom";
 import { formatCurrency } from "./currency";
+import { API_URL } from "./api";
 
 import Login from "./login";
 import Signup from "./Signup";
@@ -27,8 +28,6 @@ import Privacy from "./Privacy";
 import AppLayout from "./AppLayout";
 import { disconnectSocket } from "./socket";
 import "./App.css";
-
-const API_URL = "http://localhost:5000/api";
 
 function getStoredUser() {
   try {

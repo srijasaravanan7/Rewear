@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { formatCurrency } from "./currency";
-
-const API_URL = "http://localhost:5000/api";
+import { API_URL } from "./api";
 
 function ProductDetails({ products = [], isLoggedIn = false, currentUser = null }) {
   const navigate = useNavigate();

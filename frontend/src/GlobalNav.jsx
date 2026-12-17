@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { getSocket, disconnectSocket } from "./socket";
-
-const API_URL = "http://localhost:5000/api";
+import { API_URL } from "./api";
 
 function formatWhen(value) {
   if (!value) return "";

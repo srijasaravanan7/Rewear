@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./login.css";
-
-const API_URL = "http://localhost:5000/api";
+import { API_URL } from "./api";
 
 function Login({ onSwitchToSignup, onLogin }) {
   const [showForgot, setShowForgot] = useState(false);

@@ -1,8 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { formatCurrency } from "./currency";
-
-const API_URL = "http://localhost:5000/api";
+import { API_URL } from "./api";
 
 function StatCard({ label, value, hint, onClick, ariaLabel }) {
   const className = onClick ? "admin-stat-card admin-stat-card--clickable" : "admin-stat-card";
