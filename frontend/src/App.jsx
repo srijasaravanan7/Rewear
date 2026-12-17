@@ -159,17 +159,15 @@ function AppPages() {
 
   // ADD PRODUCT TO MONGODB
   const handleAddProduct = async (newProduct) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please login again.");
+      navigate("/signin");
+      return;
+    }
+
     try {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        alert("Please login again.");
-        navigate("/signin");
-        return;
-      }
-
-      // If SellProduct already saved the product,
-      // refresh the list without saving it twice.
       if (!newProduct?._id) {
         const productData = {
           title: newProduct.title || newProduct.name,
@@ -195,10 +193,19 @@ function AppPages() {
           body: JSON.stringify(productData)
         });
 
-        const data = await response.json();
+        const contentType = response.headers.get("content-type") || "";
+        const isJson = contentType.includes("application/json");
+        const data = isJson ? await response.json() : null;
 
         if (!response.ok) {
-          throw new Error(data.message || "Product upload failed");
+          const message =
+            data?.message ||
+            (response.status === 401
+              ? "Please login again to list a product."
+              : response.status === 404
+                ? "Listing endpoint not found. Please check API configuration."
+                : "Product upload failed");
+          throw new Error(message);
         }
       }
 
@@ -210,7 +217,6 @@ function AppPages() {
       alert("Product listed successfully!");
 
       navigate("/home");
-
     } catch (error) {
       console.error("Add product error:", error);
       alert(error.message || "Unable to upload product.");

@@ -73,7 +73,8 @@ app.use(
     credentials: true
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Connect Database
 connectDB();
@@ -90,6 +91,19 @@ app.use("/api/messages", messageRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/admin", adminRoutes);
+
+// JSON/body parse error handler (must be after routes/body parsers usage context)
+app.use((err, req, res, next) => {
+  if (err && (err.type === "entity.parse.failed" || err.type === "entity.too.large")) {
+    return res.status(err.type === "entity.too.large" ? 413 : 400).json({
+      message:
+        err.type === "entity.too.large"
+          ? "Image is too large. Please upload a smaller image."
+          : "Invalid request body."
+    });
+  }
+  return next(err);
+});
 
 // Start Server
 const PORT = process.env.PORT || 5000;
