@@ -1,0 +1,88 @@
+﻿const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+const http = require("http");
+const jwt = require("jsonwebtoken");
+const { Server } = require("socket.io");
+
+dotenv.config();
+
+const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const productRoutes = require("./routes/productRoutes");
+const messageRoutes = require("./routes/messageRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+
+const app = express();
+const server = http.createServer(app);
+
+const io = new Server(server, {
+  cors: {
+    origin: true,
+    methods: ["GET", "POST", "PUT"],
+    credentials: true
+  }
+});
+
+app.set("io", io);
+
+function socketRoomForUser(userId) {
+  return `user:${String(userId)}`;
+}
+
+// Only authenticated users may open a live connection, and each socket is
+// bound to its own token owner. Clients cannot subscribe to other users.
+io.use((socket, next) => {
+  try {
+    const token =
+      socket.handshake.auth?.token ||
+      socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
+
+    if (!token) {
+      return next(new Error("Authentication required"));
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    socket.user = { userId: String(decoded.userId) };
+    next();
+  } catch (error) {
+    next(new Error("Authentication required"));
+  }
+});
+
+io.on("connection", (socket) => {
+  const userId = socket.user?.userId;
+
+  if (userId) {
+    socket.join(socketRoomForUser(userId));
+  }
+});
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Connect Database
+connectDB();
+
+// Test Route
+app.get("/", (req, res) => {
+  res.send("ReWear Backend is running");
+});
+
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/messages", messageRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/admin", adminRoutes);
+
+// Start Server
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
