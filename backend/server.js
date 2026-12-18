@@ -8,6 +8,7 @@ const { Server } = require("socket.io");
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { ensureAdmin } = require("./scripts/createAdmin");
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const messageRoutes = require("./routes/messageRoutes");
@@ -76,8 +77,12 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Connect Database
-connectDB();
+// Connect Database and ensure admin user exists
+connectDB()
+  .then(() => ensureAdmin())
+  .catch((error) => {
+    console.error("[admin-seed] Startup error:", error.message);
+  });
 
 // Test Route
 app.get("/", (req, res) => {
